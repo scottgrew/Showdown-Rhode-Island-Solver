@@ -28,9 +28,9 @@ flowchart LR
     G[Published strategy] --> E
 ```
 
-- **Card grouping** merges hands that play identically. The authors' released
-  grouping also merges some hands that play differently in the full game, so
-  training uses a finer one.
+- **Card grouping** merges hands that play identically. Training uses a finer
+  grouping than the authors' released one, which may merge some hands that
+  play differently in the full game.
 - **Training** is Monte Carlo CFR: self-play that shifts toward actions it
   regrets not taking, on lock-free shared tables.
 - **Best response** finds the strongest counter-strategy exactly, in one pass.
