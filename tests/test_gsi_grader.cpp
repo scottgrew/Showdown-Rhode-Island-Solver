@@ -11,25 +11,23 @@
 #include "solver/rih_best_response.hpp"
 
 using Catch::Matchers::WithinAbs;
-using cfr::grader::GsiStrategy;
-using namespace cfr::game;
 
 namespace {
 
-cfr::solver::RihStrategyQuery player0_bets_only_in_round(int target_round) {
+RihStrategyQuery player0_bets_only_in_round(int target_round) {
     return [target_round](const State& state, Player acting_player,
                           std::vector<double>& probabilities) {
         RhodeIslandGame game;
         std::size_t action_count = game.legal_actions(state).size();
         probabilities.assign(
-            static_cast<std::size_t>(cfr::kCardCount) * action_count, 0.0);
+            static_cast<std::size_t>(kCardCount) * action_count, 0.0);
 
         bool bet_faced = facing_bet(state);
         std::size_t choice = !bet_faced && acting_player == 0 &&
                                      state.board_count == target_round
                                  ? 1
                                  : 0;
-        for (int card = 0; card < cfr::kCardCount; ++card) {
+        for (int card = 0; card < kCardCount; ++card) {
             std::size_t card_index = static_cast<std::size_t>(card);
             probabilities[card_index * action_count + choice] = 1.0;
         }
@@ -44,32 +42,26 @@ cfr::solver::RihStrategyQuery player0_bets_only_in_round(int target_round) {
 TEST_CASE(
     "gsi grader: player 0 bets and player 1 folds for one ante each round") {
     for (int round = 0; round < 3; ++round) {
-        cfr::solver::RihStrategyQuery profile =
-            player0_bets_only_in_round(round);
-        REQUIRE_THAT(cfr::solver::rih_strategy_value(profile, 0),
-                     WithinAbs(kRihAnte, 1e-9));
+        RihStrategyQuery profile = player0_bets_only_in_round(round);
+        REQUIRE_THAT(rih_strategy_value(profile, 0), WithinAbs(kRihAnte, 1e-9));
     }
 }
 
 TEST_CASE("rhode island walk conserves value between the two players") {
     GsiStrategy strategy = GsiStrategy::load(CFR_GSI_DATA_DIR);
-    cfr::solver::RihStrategyQuery query =
-        cfr::grader::gsi_strategy_query(strategy);
-    REQUIRE_THAT(cfr::solver::rih_strategy_value(query, 0) +
-                     cfr::solver::rih_strategy_value(query, 1),
+    RihStrategyQuery query = gsi_strategy_query(strategy);
+    REQUIRE_THAT(rih_strategy_value(query, 0) + rih_strategy_value(query, 1),
                  WithinAbs(0.0, 1e-9));
 }
 
 TEST_CASE(
     "published equilibrium is an exact best response in betting round one") {
     GsiStrategy strategy = GsiStrategy::load(CFR_GSI_DATA_DIR);
-    cfr::solver::RihStrategyQuery query =
-        cfr::grader::gsi_strategy_query(strategy);
+    RihStrategyQuery query = gsi_strategy_query(strategy);
 
     for (Player player = 0; player < kPlayerCount; ++player) {
-        double follow = cfr::solver::rih_strategy_value(query, player);
-        double deviate =
-            cfr::solver::rih_best_response_value_in_round(query, player, 0);
+        double follow = rih_strategy_value(query, player);
+        double deviate = rih_best_response_value_in_round(query, player, 0);
         REQUIRE_THAT(deviate - follow, WithinAbs(0.0, 1e-5));
     }
 }
@@ -78,7 +70,6 @@ TEST_CASE(
 // best-response walk moves this value.
 TEST_CASE("published equilibrium exploitability is the measured value") {
     GsiStrategy strategy = GsiStrategy::load(CFR_GSI_DATA_DIR);
-    cfr::solver::RihExploitability report = cfr::solver::rih_exploitability(
-        cfr::grader::gsi_strategy_query(strategy));
+    RihExploitability report = rih_exploitability(gsi_strategy_query(strategy));
     REQUIRE_THAT(report.exploitability, WithinAbs(0.805328, 1e-6));
 }

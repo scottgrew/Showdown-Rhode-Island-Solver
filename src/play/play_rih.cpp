@@ -15,9 +15,6 @@
 #include "grader/gsi_strategy.hpp"
 #include "solver/mccfr_solver.hpp"
 
-using cfr::rih_card_name;
-using namespace cfr::game;
-
 namespace {
 
 // The human is always seat 0, which is GSI player 1 (first to act).
@@ -158,9 +155,8 @@ int main(int argc, char** argv) {
     ActionProbabilities strategy;
     std::string opponent_name;
 
-    cfr::solver::ExternalSamplingSolver<RhodeIslandGame> solved(
-        game, kCheckpointLoaderSeed);
-    cfr::grader::GsiStrategy published;
+    ExternalSamplingSolver<RhodeIslandGame> solved(game, kCheckpointLoaderSeed);
+    GsiStrategy published;
 
     try {
         if (argc > 1) {
@@ -176,7 +172,7 @@ int main(int argc, char** argv) {
                 return probabilities;
             };
         } else {
-            published = cfr::grader::GsiStrategy::load(CFR_GSI_DATA_DIR);
+            published = GsiStrategy::load(CFR_GSI_DATA_DIR);
             opponent_name = "the Gilpin-Sandholm published equilibrium";
             strategy = [&published](const State& state, std::size_t) {
                 return published.action_probabilities(state);
@@ -190,7 +186,7 @@ int main(int argc, char** argv) {
     }
 
     std::mt19937_64 random_engine(std::random_device{}());
-    std::vector<int> deck(cfr::kCardCount);
+    std::vector<int> deck(kCardCount);
     std::iota(deck.begin(), deck.end(), 0);
 
     std::cout

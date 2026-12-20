@@ -15,8 +15,6 @@
 
 #include "game/card.hpp"
 
-namespace cfr::abstraction {
-
 // Authors' GameShrink partition, and the lossless refinement of it.
 // Class ids are a dense numbering in traversal order, not the ids in
 // the published partition file.
@@ -46,5 +44,3 @@ private:
     std::vector<std::uint16_t> class_by_tuple_;
     std::array<std::uint32_t, 3> class_counts_ = {0, 0, 0};
 };
-
-}

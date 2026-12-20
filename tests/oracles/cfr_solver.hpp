@@ -12,14 +12,10 @@
 #include "oracles/labels.hpp"
 #include "solver/strategy.hpp"
 
-namespace cfr::solver {
-
-namespace detail {
-
 // Copies one stored table over the reachable tree into a label-keyed profile.
 template <typename GameT, typename StrategyFromStored>
-    requires game::LabelledGame<GameT>
-void collect_strategy_profile(const GameT& game, const game::State& state,
+    requires LabelledGame<GameT>
+void collect_strategy_profile(const GameT& game, const State& state,
                               const std::vector<double>& stored_table,
                               std::size_t stride,
                               StrategyFromStored&& strategy_from_stored,
@@ -41,20 +37,18 @@ void collect_strategy_profile(const GameT& game, const game::State& state,
         actions.size());
     profile[game.infoset_label(state)] = strategy_from_stored(stored);
 
-    for (game::Action action : actions) {
+    for (Action action : actions) {
         collect_strategy_profile(game, game.apply_action(state, action),
                                  stored_table, stride, strategy_from_stored,
                                  profile);
     }
 }
 
-}
-
 // Full-tree vanilla CFR. kStride slots per infoset. The game is held
 // by reference and must outlive the solver. A pass reads regrets from
 // the snapshot taken at its start, so its own updates cannot change it.
 template <typename GameT>
-    requires game::GameLike<GameT>
+    requires GameLike<GameT>
 class CfrSolver {
 public:
     explicit CfrSolver(const GameT& game)
@@ -75,7 +69,7 @@ public:
 
     StrategyProfile average_strategy() const {
         StrategyProfile profile;
-        detail::collect_strategy_profile(
+        collect_strategy_profile(
             game_, game_.initial_state(), strategy_sums_, kStride,
             [](std::span<const double> sums) {
                 std::vector<double> strategy(sums.begin(), sums.end());
@@ -89,9 +83,8 @@ public:
 private:
     static constexpr std::size_t kStride = GameT::kMaxActions;
 
-    std::array<double, 2> traverse(const game::State& state,
-                                   double player0_reach, double player1_reach,
-                                   double chance_reach) {
+    std::array<double, 2> traverse(const State& state, double player0_reach,
+                                   double player1_reach, double chance_reach) {
         if (game_.is_terminal(state)) {
             return {game_.terminal_utility(state, 0),
                     game_.terminal_utility(state, 1)};
@@ -104,7 +97,7 @@ private:
                                chance_reach);
     }
 
-    std::array<double, 2> traverse_chance(const game::State& state,
+    std::array<double, 2> traverse_chance(const State& state,
                                           double player0_reach,
                                           double player1_reach,
                                           double chance_reach) {
@@ -119,7 +112,7 @@ private:
         return node_value;
     }
 
-    std::array<double, 2> traverse_player(const game::State& state,
+    std::array<double, 2> traverse_player(const State& state,
                                           double player0_reach,
                                           double player1_reach,
                                           double chance_reach);
@@ -131,17 +124,18 @@ private:
 };
 
 template <typename GameT>
-    requires game::GameLike<GameT>
-std::array<double, 2> CfrSolver<GameT>::traverse_player(
-    const game::State& state, double player0_reach, double player1_reach,
-    double chance_reach) {
-    game::Player acting_player = game_.current_player(state);
+    requires GameLike<GameT>
+std::array<double, 2> CfrSolver<GameT>::traverse_player(const State& state,
+                                                        double player0_reach,
+                                                        double player1_reach,
+                                                        double chance_reach) {
+    Player acting_player = game_.current_player(state);
     auto actions = game_.legal_actions(state);
-    assert(actions.size() <= detail::kMaxActionsPerInfoset);
+    assert(actions.size() <= kMaxActionsPerInfoset);
 
     std::size_t table_offset =
         static_cast<std::size_t>(game_.infoset_index(state)) * kStride;
-    std::array<double, detail::kMaxActionsPerInfoset> strategy{};
+    std::array<double, kMaxActionsPerInfoset> strategy{};
     std::span<double> matched(strategy.data(), actions.size());
     std::span<const double> regrets(regret_snapshot_.data() + table_offset,
                                     actions.size());
@@ -151,8 +145,7 @@ std::array<double, 2> CfrSolver<GameT>::traverse_player(
     double acting_player_reach =
         acting_player == 0 ? player0_reach : player1_reach;
     std::array<double, 2> node_value = {0.0, 0.0};
-    std::array<double, detail::kMaxActionsPerInfoset>
-        acting_player_action_value{};
+    std::array<double, kMaxActionsPerInfoset> acting_player_action_value{};
     for (std::size_t i = 0; i < actions.size(); ++i) {
         double next_player0_reach =
             acting_player == 0 ? player0_reach * strategy[i] : player0_reach;
@@ -177,6 +170,4 @@ std::array<double, 2> CfrSolver<GameT>::traverse_player(
         strategy_sums_[table_offset + i] += acting_player_reach * strategy[i];
     }
     return node_value;
-}
-
 }

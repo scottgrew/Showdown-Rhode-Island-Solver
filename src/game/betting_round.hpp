@@ -14,8 +14,6 @@
 
 #include "game/game.hpp"
 
-namespace cfr::game {
-
 constexpr Action kActionFold = 0;
 constexpr Action kActionCallCheck = 1;
 constexpr Action kActionRaise = 2;
@@ -267,6 +265,4 @@ inline Action sample_undealt_card(const State& state, int deck_size,
 // closing call, plus every chance entry.
 constexpr int max_history_depth(int rounds, int max_raises, int chance_events) {
     return rounds * (max_raises + 2) + chance_events;
-}
-
 }

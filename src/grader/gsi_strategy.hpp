@@ -16,8 +16,6 @@
 #include "game/game.hpp"
 #include "solver/rih_best_response.hpp"
 
-namespace cfr::grader {
-
 // Dimensions of the published Gilpin-Sandholm strategy files:
 // signal-tree size, classes per round, sequences and row width.
 // One player's signal-tree nodes: 52 + 52*51 + 52*51*50.
@@ -38,7 +36,7 @@ public:
 
     // Strategy of the acting player at
     // state, one entry per legal action.
-    std::vector<double> action_probabilities(const game::State& state) const;
+    std::vector<double> action_probabilities(const State& state) const;
     // Class id from the published partition for {hole}, {hole, flop}
     // or {hole, flop, turn} in our card ids.
     std::uint16_t signal_class(std::span<const Card> own_cards) const;
@@ -46,7 +44,7 @@ public:
     // Strategy of acting_player at state for every hole card, laid
     // out as card * action_count + action. Board cards stay zero.
     void action_probabilities_by_card(
-        const game::State& state, game::Player acting_player,
+        const State& state, Player acting_player,
         std::vector<double>& probabilities_by_card) const;
 
 private:
@@ -54,13 +52,13 @@ private:
     struct PublicContext;
 
     // Extracts board cards, betting sequences and the acting player.
-    static PublicContext public_context(const game::State& state);
+    static PublicContext public_context(const State& state);
     // Row key in a player file for this hole card and context.
     std::uint32_t key_for(const PublicContext& context, int hole) const;
     // Writes the normalized probabilities of one decision to
     // destination, uniform when the key is absent or all zero.
-    void write_slots(game::Player acting_player, std::uint32_t key,
-                     int decision_type, std::span<double> destination) const;
+    void write_slots(Player acting_player, std::uint32_t key, int decision_type,
+                     std::span<double> destination) const;
 
     // Index 0 is unused; GSI signal-tree nodes are numbered from 1.
     std::vector<std::uint16_t> signal_class_;
@@ -72,13 +70,10 @@ private:
 
 // Adapts the published equilibrium to the best-response walk.
 // The result refers to strategy, which must outlive it.
-inline solver::RihStrategyQuery gsi_strategy_query(
-    const GsiStrategy& strategy) {
-    return [&strategy](const game::State& state, game::Player acting_player,
+inline RihStrategyQuery gsi_strategy_query(const GsiStrategy& strategy) {
+    return [&strategy](const State& state, Player acting_player,
                        std::vector<double>& probabilities_by_card) {
         strategy.action_probabilities_by_card(state, acting_player,
                                               probabilities_by_card);
     };
-}
-
 }

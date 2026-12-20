@@ -5,8 +5,6 @@
 
 #include "solver/strategy.hpp"
 
-using namespace cfr::solver;
-
 TEST_CASE("regret matching matches the closed form") {
     struct Row {
         std::vector<double> regrets;

@@ -15,11 +15,6 @@
 #include "solver/mccfr_solver.hpp"
 #include "tree_walk.hpp"
 
-using namespace cfr::game;
-using cfr::solver::exploitability;
-using cfr::solver::ExternalSamplingSolver;
-using cfr::solver::StrategyProfile;
-
 namespace {
 
 // Label-keyed average strategy. The solver stores sums by infoset
@@ -98,10 +93,10 @@ TEST_CASE("two one-thread mccfr runs match every average strategy") {
 }
 
 TEST_CASE("scrambled_seed gives distinct streams per thread index") {
-    REQUIRE(cfr::solver::scrambled_seed(20260726, 0) == 20260726);
+    REQUIRE(scrambled_seed(20260726, 0) == 20260726);
     std::set<std::uint64_t> seen;
     for (std::size_t index = 0; index < 16; ++index) {
-        seen.insert(cfr::solver::scrambled_seed(20260726, index));
+        seen.insert(scrambled_seed(20260726, index));
     }
     REQUIRE(seen.size() == 16);
 }

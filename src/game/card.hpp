@@ -6,8 +6,6 @@
 #include <cstdint>
 #include <string>
 
-namespace cfr {
-
 using Card = std::uint8_t;
 
 constexpr int kRankCount = 13;
@@ -34,6 +32,4 @@ inline std::string rih_card_name(int card) {
     Card typed_card = static_cast<Card>(card);
     return std::string(kRankNames[card_rank(typed_card)]) +
            kSuitNames[card_suit(typed_card)];
-}
-
 }

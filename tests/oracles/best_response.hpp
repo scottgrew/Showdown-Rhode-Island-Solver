@@ -12,27 +12,22 @@
 #include "game/game.hpp"
 #include "oracles/labels.hpp"
 
-namespace cfr::solver {
-
-namespace detail {
-
 // A responder state with the probability that chance and the
 // opponent lead to it.
 struct WeightedState {
-    game::State state;
+    State state;
     double reach_weight;
 };
 
-using StatesByInfoset =
-    std::map<game::InfosetLabel, std::vector<WeightedState>>;
+using StatesByInfoset = std::map<InfosetLabel, std::vector<WeightedState>>;
 
-using BestResponseMemo = std::map<game::InfosetLabel, double>;
+using BestResponseMemo = std::map<InfosetLabel, double>;
 
 // The opponent's strategy at state, or uniform when the profile
 // has no entry for that infoset.
 template <typename GameT, typename Actions>
 std::vector<double> opponent_action_probabilities(
-    const GameT& game, const game::State& state,
+    const GameT& game, const State& state,
     const StrategyProfile& opponent_strategy, const Actions& actions) {
     auto profile_entry = opponent_strategy.find(game.infoset_label(state));
 
@@ -50,10 +45,10 @@ constexpr double kUnreachableReachWeight = 1e-12;
 // Groups the responder's decision states by infoset. reach_weight
 // multiplies chance and opponent probabilities only.
 template <typename GameT>
-void collect_responder_states(const GameT& game, const game::State& state,
+void collect_responder_states(const GameT& game, const State& state,
                               double reach_weight,
                               const StrategyProfile& opponent_strategy,
-                              game::Player responder,
+                              Player responder,
                               StatesByInfoset& states_by_infoset) {
     if (game.is_terminal(state)) return;
 
@@ -72,7 +67,7 @@ void collect_responder_states(const GameT& game, const game::State& state,
     if (game.current_player(state) == responder) {
         states_by_infoset[game.infoset_label(state)].push_back(
             {state, reach_weight});
-        for (game::Action action : actions) {
+        for (Action action : actions) {
             collect_responder_states(game, game.apply_action(state, action),
                                      reach_weight, opponent_strategy, responder,
                                      states_by_infoset);
@@ -91,9 +86,8 @@ void collect_responder_states(const GameT& game, const game::State& state,
 }
 
 template <typename GameT>
-double node_value(const GameT& game, const game::State& state,
-                  const StrategyProfile& opponent_strategy,
-                  game::Player responder,
+double node_value(const GameT& game, const State& state,
+                  const StrategyProfile& opponent_strategy, Player responder,
                   const StatesByInfoset& states_by_infoset,
                   BestResponseMemo& memo);
 
@@ -102,9 +96,9 @@ double node_value(const GameT& game, const game::State& state,
 // apart.
 template <typename GameT>
 double best_response_value_at(const GameT& game,
-                              const game::InfosetLabel& infoset_label,
+                              const InfosetLabel& infoset_label,
                               const StrategyProfile& opponent_strategy,
-                              game::Player responder,
+                              Player responder,
                               const StatesByInfoset& states_by_infoset,
                               BestResponseMemo& memo) {
     auto memo_entry = memo.find(infoset_label);
@@ -137,9 +131,8 @@ double best_response_value_at(const GameT& game,
 }
 
 template <typename GameT>
-double node_value(const GameT& game, const game::State& state,
-                  const StrategyProfile& opponent_strategy,
-                  game::Player responder,
+double node_value(const GameT& game, const State& state,
+                  const StrategyProfile& opponent_strategy, Player responder,
                   const StatesByInfoset& states_by_infoset,
                   BestResponseMemo& memo) {
     if (game.is_terminal(state)) {
@@ -177,33 +170,28 @@ double node_value(const GameT& game, const game::State& state,
     return expected_value;
 }
 
-}
-
 // Expected chips the responder wins per hand with a best response
 // to opponent_strategy. Walks the full tree, so small games only.
 template <typename GameT>
-    requires game::LabelledGame<GameT>
+    requires LabelledGame<GameT>
 double best_response_value(const GameT& game,
                            const StrategyProfile& opponent_strategy,
-                           game::Player responder) {
-    detail::StatesByInfoset states_by_infoset;
-    detail::collect_responder_states(game, game.initial_state(), 1.0,
-                                     opponent_strategy, responder,
-                                     states_by_infoset);
+                           Player responder) {
+    StatesByInfoset states_by_infoset;
+    collect_responder_states(game, game.initial_state(), 1.0, opponent_strategy,
+                             responder, states_by_infoset);
 
-    detail::BestResponseMemo memo;
-    return detail::node_value(game, game.initial_state(), opponent_strategy,
-                              responder, states_by_infoset, memo);
+    BestResponseMemo memo;
+    return node_value(game, game.initial_state(), opponent_strategy, responder,
+                      states_by_infoset, memo);
 }
 
 // Mean of the two best-response values; zero exactly at a Nash
 // equilibrium of a zero-sum game.
 template <typename GameT>
-    requires game::LabelledGame<GameT>
+    requires LabelledGame<GameT>
 double exploitability(const GameT& game, const StrategyProfile& profile) {
     return (best_response_value(game, profile, 0) +
             best_response_value(game, profile, 1)) /
            2.0;
-}
-
 }

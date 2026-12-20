@@ -11,8 +11,6 @@
 #include <cstdint>
 #include <initializer_list>
 
-namespace cfr::game {
-
 using Player = std::size_t;
 using Action = int;
 
@@ -131,5 +129,3 @@ concept GameLike = requires(const CandidateGame game, const State state,
     // solver detects that hook with requires and uses it instead of
     // summing chance_outcomes.
 };
-
-}

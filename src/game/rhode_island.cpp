@@ -18,8 +18,6 @@
 #include "game/card.hpp"
 #include "game/game.hpp"
 
-namespace cfr::game {
-
 // Betting rounds and cards dealt in one full hand.
 constexpr int kRihRoundCount = 3;
 constexpr int kRihCardsDealt = 4;
@@ -47,8 +45,8 @@ void remember_showdown_ranks(State& state) {
     std::array<Card, 3> hand1 = {static_cast<Card>(state.hole_cards[1]),
                                  static_cast<Card>(state.board_cards[0]),
                                  static_cast<Card>(state.board_cards[1])};
-    state.showdown_rank[0] = cfr::eval::lookup_3card(hand0.data());
-    state.showdown_rank[1] = cfr::eval::lookup_3card(hand1.data());
+    state.showdown_rank[0] = lookup_3card(hand0.data());
+    state.showdown_rank[1] = lookup_3card(hand1.data());
 }
 
 // In-round progress codes, and closing sequences of a finished round.
@@ -60,16 +58,15 @@ static_assert(kRihClosingCount == 7);
 
 // One partition per process. The lossless refinement of the authors'
 // partition is built once; every RhodeIslandGame refers to it.
-const cfr::abstraction::RihPartition& shared_partition() {
-    static const cfr::abstraction::RihPartition partition =
-        cfr::abstraction::RihPartition::compute().refined();
+const RihPartition& shared_partition() {
+    static const RihPartition partition = RihPartition::compute().refined();
     return partition;
 }
 
 // GameShrink class of the acting player's own cards. The span length
 // is the round: hole, hole and flop, or all three.
-std::uint16_t own_class(const cfr::abstraction::RihPartition& partition,
-                        const State& state, Player player) {
+std::uint16_t own_class(const RihPartition& partition, const State& state,
+                        Player player) {
     std::array<Card, 3> cards{};
     cards[0] = static_cast<Card>(state.hole_cards[player]);
     std::size_t count = 1;
@@ -84,8 +81,7 @@ std::uint16_t own_class(const cfr::abstraction::RihPartition& partition,
 
 // Each player's refined class of the cards dealt so far. A player
 // with no hole card yet has nothing to store.
-void remember_own_classes(const cfr::abstraction::RihPartition& partition,
-                          State& state) {
+void remember_own_classes(const RihPartition& partition, State& state) {
     if (state.hole_cards[0] >= 0)
         state.card_class[0] = own_class(partition, state, 0);
     if (state.hole_cards[1] >= 0)
@@ -231,6 +227,4 @@ void RhodeIslandGame::set_hole_card(State& state, Player player,
     assert(card >= 0 && card < kCardCount);
     state.hole_cards[player] = static_cast<std::int8_t>(card);
     state.card_class[player] = own_class(*partition_, state, player);
-}
-
 }

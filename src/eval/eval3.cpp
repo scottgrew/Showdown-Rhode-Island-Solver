@@ -8,13 +8,7 @@
 #include <bit>
 #include <cstdint>
 
-namespace cfr::eval {
-
 namespace {
-
-using cfr::card_rank;
-using cfr::card_suit;
-using cfr::kRankCount;
 
 // Hand categories, weakest first. Straights
 // outrank flushes in three-card poker.
@@ -171,6 +165,4 @@ HandRank lookup_3card(const Card* cards) {
     if (low > mid) std::swap(low, mid);
     return three_card_table()[static_cast<std::size_t>(
         colex_index_3(low, mid, high))];
-}
-
 }

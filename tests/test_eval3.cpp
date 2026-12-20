@@ -14,15 +14,6 @@
 #include "game/card.hpp"
 #include "naive_ref.hpp"
 
-using cfr::Card;
-using cfr::kCardCount;
-using cfr::make_card;
-using cfr::eval::evaluate_3card;
-using cfr::eval::HandRank;
-using cfr::eval::lookup_3card;
-using cfr::eval::naive::naive_evaluate_3card;
-using cfr::eval::naive::NaiveRank;
-
 TEST_CASE("RIH eval3 ranks categories in three-card poker order") {
     // Strongest first: straight flush, three of a kind, straight, flush,
     // pair, high card.
@@ -48,12 +39,9 @@ TEST_CASE("RIH eval3 wheel: A-2-3 is the lowest straight, Q-K-A the highest") {
     std::array<Card, 3> broadway = {make_card(10, 0), make_card(11, 1),
                                     make_card(12, 2)};
 
-    REQUIRE(naive_evaluate_3card(wheel.data()).category ==
-            cfr::eval::naive::kStraight);
-    REQUIRE(naive_evaluate_3card(two_three_four.data()).category ==
-            cfr::eval::naive::kStraight);
-    REQUIRE(naive_evaluate_3card(broadway.data()).category ==
-            cfr::eval::naive::kStraight);
+    REQUIRE(naive_evaluate_3card(wheel.data()).category == kStraight);
+    REQUIRE(naive_evaluate_3card(two_three_four.data()).category == kStraight);
+    REQUIRE(naive_evaluate_3card(broadway.data()).category == kStraight);
 
     REQUIRE(evaluate_3card(wheel.data()) <
             evaluate_3card(two_three_four.data()));

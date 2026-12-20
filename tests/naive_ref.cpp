@@ -8,13 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace cfr::eval::naive {
-
 namespace {
-
-using cfr::card_rank;
-using cfr::card_suit;
-using cfr::kRankCount;
 
 constexpr std::array<int, 3> kWheelRanksAscending3 = {0, 1, 12};
 
@@ -86,6 +80,4 @@ NaiveRank naive_evaluate_3card(const Card* cards) {
         result.category = kHighCard;
     }
     return result;
-}
-
 }

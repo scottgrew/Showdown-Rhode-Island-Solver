@@ -11,11 +11,7 @@
 #include "game/card.hpp"
 #include "game/game.hpp"
 
-namespace cfr::abstraction {
 class RihPartition;
-}
-
-namespace cfr::game {
 
 // Stakes in chips: fixed bet per round, raise cap and ante.
 constexpr int kRihRound1Bet = 10;
@@ -55,7 +51,5 @@ public:
 
 private:
     // class_of is an array read on the hot path. One partition per process.
-    const abstraction::RihPartition* partition_;
+    const RihPartition* partition_;
 };
-
-}

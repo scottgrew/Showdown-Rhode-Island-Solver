@@ -9,8 +9,6 @@
 #include "game/game.hpp"
 #include "oracles/labels.hpp"
 
-namespace cfr::game {
-
 // Six card ids local to Leduc (J/Q/K in two suits), not make_card ids.
 // Rank is card / 2.
 constexpr int kLeducDeckSize = 6;
@@ -43,5 +41,3 @@ public:
 
 static_assert(GameLike<LeducGame>);
 static_assert(LabelledGame<LeducGame>);
-
-}

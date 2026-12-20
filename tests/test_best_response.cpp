@@ -9,9 +9,6 @@
 #include "oracles/kuhn.hpp"
 #include "tree_walk.hpp"
 
-using namespace cfr::game;
-using namespace cfr::solver;
-
 namespace {
 
 template <typename GameT>

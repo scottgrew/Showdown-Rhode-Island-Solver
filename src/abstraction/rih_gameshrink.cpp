@@ -17,8 +17,6 @@
 
 #include "eval/eval3.hpp"
 
-namespace cfr::abstraction {
-
 namespace {
 
 constexpr std::size_t pair_index(int hole, int flop) {
@@ -73,8 +71,7 @@ std::vector<std::uint16_t> showdown_ranks() {
         hand[0] = static_cast<Card>(hole);
         hand[1] = static_cast<Card>(flop);
         hand[2] = static_cast<Card>(turn);
-        rank[triple_index(hole, flop, turn)] =
-            eval::evaluate_3card(hand.data());
+        rank[triple_index(hole, flop, turn)] = evaluate_3card(hand.data());
     });
     return rank;
 }
@@ -242,6 +239,4 @@ std::uint16_t RihPartition::class_of(std::span<const Card> own_cards) const {
 std::uint32_t RihPartition::class_count(std::size_t round) const {
     assert(round < class_counts_.size());
     return class_counts_[round];
-}
-
 }

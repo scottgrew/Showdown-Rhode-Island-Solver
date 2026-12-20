@@ -8,8 +8,6 @@
 
 #include "game/betting_round.hpp"
 
-namespace cfr::game {
-
 constexpr int kLeducRoundCount = 2;
 constexpr int kLeducCardsDealt = 3;
 
@@ -171,6 +169,4 @@ std::uint32_t LeducGame::infoset_index(const State& state) const {
 FixedVector<ChanceOutcome, kMaxChanceOutcomes> LeducGame::chance_outcomes(
     const State& state) const {
     return deal_outcomes(state, kLeducDeckSize);
-}
-
 }

@@ -10,10 +10,6 @@
 #include "game/rhode_island.hpp"
 #include "oracles/labels.hpp"
 
-namespace cfr::game {
-
-using cfr::rih_card_name;
-
 // "P<player>:<hole>|<board>:<r1>;<r2>;<r3>". Names stay finer than the
 // GameShrink index. Each round's text is fixed by its counters. The
 // acting player is round_len mod 2, which current_player returns at a
@@ -40,6 +36,4 @@ inline InfosetLabel rih_infoset_label(const State& state) {
         }
     }
     return label;
-}
-
 }

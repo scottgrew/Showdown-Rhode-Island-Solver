@@ -9,8 +9,6 @@
 #include "oracles/leduc.hpp"
 #include "tree_walk.hpp"
 
-using namespace cfr::game;
-
 TEST_CASE("decision nodes have a legal action") {
     KuhnGame kuhn;
     require_decisions_actionable(kuhn, kuhn.initial_state());
@@ -21,8 +19,8 @@ TEST_CASE("decision nodes have a legal action") {
     // "RIH unabstracted sequence-form size matches the paper" for 91,224,226.
     RhodeIslandGame rhode;
     State dealt = rhode.initial_state();
-    dealt = rhode.apply_action(dealt, kChanceCardOffset + cfr::make_card(0, 0));
-    dealt = rhode.apply_action(dealt, kChanceCardOffset + cfr::make_card(1, 0));
+    dealt = rhode.apply_action(dealt, kChanceCardOffset + make_card(0, 0));
+    dealt = rhode.apply_action(dealt, kChanceCardOffset + make_card(1, 0));
     require_decisions_actionable(rhode, dealt);
 }
 

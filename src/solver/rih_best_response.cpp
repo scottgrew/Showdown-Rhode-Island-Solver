@@ -10,11 +10,7 @@
 #include "eval/eval3.hpp"
 #include "game/rhode_island.hpp"
 
-namespace cfr::solver {
-
 namespace {
-
-using namespace cfr::game;
 
 // Ordered deals of two hole cards and two board cards.
 constexpr double kOrderedDealCount = static_cast<double>(kCardCount) *
@@ -24,7 +20,7 @@ constexpr double kOrderedDealCount = static_cast<double>(kCardCount) *
 // Hand rank of every hole card on one full board, and the cards
 // sorted weakest first.
 struct BoardRanks {
-    std::array<eval::HandRank, kCardCount> hand_rank{};
+    std::array<HandRank, kCardCount> hand_rank{};
     std::array<int, kCardCount> cards_by_rank{};
 };
 
@@ -37,7 +33,7 @@ BoardRanks rank_every_hole_card(int board0, int board1) {
         std::array<Card, 3> hand = {static_cast<Card>(card),
                                     static_cast<Card>(board0),
                                     static_cast<Card>(board1)};
-        ranks.hand_rank[card_index] = eval::evaluate_3card(hand.data());
+        ranks.hand_rank[card_index] = evaluate_3card(hand.data());
         ranks.cards_by_rank[card_index] = card;
     }
     std::sort(ranks.cards_by_rank.begin(), ranks.cards_by_rank.end(),
@@ -159,7 +155,7 @@ private:
 
         while (position < kCardCount) {
             std::size_t tie_end = position;
-            eval::HandRank tied_rank = rank_at(ranks, position);
+            HandRank tied_rank = rank_at(ranks, position);
             double tie_reach = 0.0;
             while (tie_end < kCardCount &&
                    rank_at(ranks, tie_end) == tied_rank) {
@@ -180,8 +176,7 @@ private:
     }
 
     // Hand rank of the card at a position of the weakest-first order.
-    static eval::HandRank rank_at(const BoardRanks& ranks,
-                                  std::size_t position) {
+    static HandRank rank_at(const BoardRanks& ranks, std::size_t position) {
         return ranks
             .hand_rank[static_cast<std::size_t>(ranks.cards_by_rank[position])];
     }
@@ -327,24 +322,20 @@ double walk_root(const RihStrategyQuery& strategy, Player responder,
 
 // Walks with the responder maximizing in each round.
 double rih_best_response_value(const RihStrategyQuery& opponent_strategy,
-                               game::Player responder) {
+                               Player responder) {
     return walk_root(opponent_strategy, responder,
                      ResponderPolicy::kBestResponse);
 }
 
 // Walks with the responder following the profile, so nothing
 // is maximized.
-double rih_strategy_value(const RihStrategyQuery& profile,
-                          game::Player player) {
+double rih_strategy_value(const RihStrategyQuery& profile, Player player) {
     return walk_root(profile, player, ResponderPolicy::kFollowStrategy);
 }
 
 // Walks with the responder maximizing in the given round only.
 double rih_best_response_value_in_round(
-    const RihStrategyQuery& opponent_strategy, game::Player responder,
-    int round) {
+    const RihStrategyQuery& opponent_strategy, Player responder, int round) {
     return walk_root(opponent_strategy, responder,
                      ResponderPolicy::kBestResponse, round);
-}
-
 }

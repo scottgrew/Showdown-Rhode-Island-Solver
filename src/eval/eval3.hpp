@@ -7,8 +7,6 @@
 
 #include "game/card.hpp"
 
-namespace cfr::eval {
-
 // Larger beats smaller; equal values tie.
 using HandRank = std::uint16_t;
 
@@ -20,5 +18,3 @@ HandRank evaluate_3card(const Card* cards);
 // index is the colexicographic rank of the three cards sorted
 // ascending. cards must point at three distinct card ids.
 HandRank lookup_3card(const Card* cards);
-
-}

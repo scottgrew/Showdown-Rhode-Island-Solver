@@ -15,9 +15,6 @@
 #include "oracles/rih_label.hpp"
 #include "tree_walk.hpp"
 
-using cfr::make_card;
-using namespace cfr::game;
-
 namespace {
 
 struct SequenceFormSize {
@@ -76,7 +73,7 @@ int note_chance(const RhodeIslandGame& game, const State& state,
     for (auto [action, probability] : outcomes) {
         sum += probability;
         int card = action - kChanceCardOffset;
-        if (card < 0 || card >= cfr::kCardCount) {
+        if (card < 0 || card >= kCardCount) {
             ++bad;
             continue;
         }
@@ -177,8 +174,7 @@ TEST_CASE("RIH unabstracted sequence-form size matches the paper") {
 TEST_CASE("RIH GameShrink sequence-form size matches the paper") {
     // Gilpin & Sandholm, J. ACM 2007, p. 25:4: 1,237,238 rows and
     // columns after GameShrink.
-    cfr::abstraction::RihPartition partition =
-        cfr::abstraction::RihPartition::compute();
+    RihPartition partition = RihPartition::compute();
     SequenceFormSize size = rih_sequence_form_size({partition.class_count(0),
                                                     partition.class_count(1),
                                                     partition.class_count(2)});
@@ -217,7 +213,7 @@ TEST_CASE("rhode island chance sample matches the cumulative draw") {
     RhodeIslandGame game;
     State state = game.initial_state();
     expect_same_draw(game, state);
-    for (int held = 0; held < cfr::kCardCount; ++held) {
+    for (int held = 0; held < kCardCount; ++held) {
         State one =
             game.apply_action(game.initial_state(), kChanceCardOffset + held);
         expect_same_draw(game, one);
@@ -280,9 +276,9 @@ State replay_with_suit_permutation(const RhodeIslandGame& game,
                                    const std::array<int, 4>& suit_permutation) {
     auto remap = [&suit_permutation](int card) {
         return static_cast<int>(
-            make_card(cfr::card_rank(static_cast<cfr::Card>(card)),
+            make_card(card_rank(static_cast<Card>(card)),
                       suit_permutation[static_cast<std::size_t>(
-                          cfr::card_suit(static_cast<cfr::Card>(card)))]));
+                          card_suit(static_cast<Card>(card)))]));
     };
     State state = game.initial_state();
     for (std::uint8_t i = 0; i < target.history_len; ++i) {
@@ -419,17 +415,17 @@ TEST_CASE(
 }
 namespace {
 int spare(int first, int second = -1, int third = -1) {
-    for (int card = 0; card < cfr::kCardCount; ++card)
+    for (int card = 0; card < kCardCount; ++card)
         if (card != first && card != second && card != third) return card;
     return 0;
 }
-std::uint16_t cls(const cfr::abstraction::RihPartition& partition, int hole,
-                  int flop = -1, int turn = -1) {
-    std::array<cfr::Card, 3> cards{static_cast<cfr::Card>(hole)};
+std::uint16_t cls(const RihPartition& partition, int hole, int flop = -1,
+                  int turn = -1) {
+    std::array<Card, 3> cards{static_cast<Card>(hole)};
     std::size_t count = 1;
-    if (flop >= 0) cards[count++] = static_cast<cfr::Card>(flop);
-    if (turn >= 0) cards[count++] = static_cast<cfr::Card>(turn);
-    return partition.class_of(std::span<const cfr::Card>(cards.data(), count));
+    if (flop >= 0) cards[count++] = static_cast<Card>(flop);
+    if (turn >= 0) cards[count++] = static_cast<Card>(turn);
+    return partition.class_of(std::span<const Card>(cards.data(), count));
 }
 // One round's betting lines: open lines end at a decision, closed
 // lines end the round at the next deal. Lines ending in a fold are in
@@ -489,14 +485,14 @@ TEST_CASE("rhode island closing sequences are 0 through 6") {
 }
 TEST_CASE("rhode island gameshrink index hits every row once") {
     RhodeIslandGame game;
-    const auto partition = cfr::abstraction::RihPartition::compute().refined();
+    const auto partition = RihPartition::compute().refined();
     REQUIRE(game.infoset_count() == 3142152);
     auto [open, closed] = round_lines(game);
     std::vector<int> rep0(partition.class_count(0), -1);
     std::vector<int> rep1(partition.class_count(1), -1);
     std::vector<int> rep2(partition.class_count(2), -1);
     // Representatives pack their cards base 64.
-    for (int i = 0, deck = cfr::kCardCount; i < deck * deck * deck; ++i) {
+    for (int i = 0, deck = kCardCount; i < deck * deck * deck; ++i) {
         int hole = i / (deck * deck), flop = i / deck % deck, turn = i % deck;
         if (rep0[cls(partition, hole)] < 0) rep0[cls(partition, hole)] = hole;
         if (flop != hole && rep1[cls(partition, hole, flop)] < 0)
@@ -530,14 +526,14 @@ TEST_CASE("rhode island gameshrink index hits every row once") {
 }
 TEST_CASE("rhode island infoset index matches player round betting and class") {
     RhodeIslandGame game;
-    const auto partition = cfr::abstraction::RihPartition::compute().refined();
+    const auto partition = RihPartition::compute().refined();
     auto [open, closed] = round_lines(game);
     std::unordered_map<std::string, std::uint32_t> by_key;
     std::unordered_map<std::uint32_t, std::string> by_index;
     int probes = 0, misses = 0;
     auto consider = [&](const State& state) {
         Player player = game.current_player(state);
-        for (int hole = 0; hole < cfr::kCardCount; ++hole) {
+        for (int hole = 0; hole < kCardCount; ++hole) {
             if ((state.board_count >= 1 && state.board_cards[0] == hole) ||
                 (state.board_count >= 2 && state.board_cards[1] == hole))
                 continue;

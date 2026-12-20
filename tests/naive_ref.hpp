@@ -7,8 +7,6 @@
 
 #include "game/card.hpp"
 
-namespace cfr::eval::naive {
-
 // Categories, weakest first, as eval3 orders them.
 constexpr int kHighCard = 0;
 constexpr int kPair = 1;
@@ -31,5 +29,3 @@ struct NaiveRank {
 };
 
 NaiveRank naive_evaluate_3card(const Card* cards);
-
-}

@@ -8,8 +8,6 @@
 #include "oracles/leduc.hpp"
 #include "tree_walk.hpp"
 
-using namespace cfr::game;
-
 TEST_CASE("leduc infoset index is a bijection onto 288 rows") {
     LeducGame game;
     CHECK(require_infoset_bijection(game) == 288);

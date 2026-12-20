@@ -6,15 +6,9 @@
 #include <cstddef>
 #include <span>
 
-namespace cfr::solver {
-
-namespace detail {
-
 // Size of the per-node stack buffers, far above any game's 2 or 3
 // actions; the solver asserts against it.
 inline constexpr std::size_t kMaxActionsPerInfoset = 64;
-
-}
 
 // Totals at or below this count as empty and become uniform.
 inline constexpr double kStrategySumEpsilon = 1e-12;
@@ -42,6 +36,4 @@ inline void normalize_or_uniform(std::span<double> values,
 inline void regret_matching_in_place(std::span<double> strategy) {
     for (double& value : strategy) value = std::max(value, 0.0);
     normalize_or_uniform(strategy, 0.0);
-}
-
 }

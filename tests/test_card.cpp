@@ -4,14 +4,6 @@
 
 #include "game/card.hpp"
 
-using cfr::Card;
-using cfr::card_rank;
-using cfr::card_suit;
-using cfr::kCardCount;
-using cfr::kRankCount;
-using cfr::kSuitCount;
-using cfr::make_card;
-
 TEST_CASE("card ids are rank-major onto 0..51") {
     // 46 is jack of suit 2 only in rank-major order, not suit-major.
     REQUIRE(card_rank(0) == 0);

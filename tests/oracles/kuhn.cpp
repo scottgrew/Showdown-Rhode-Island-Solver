@@ -3,8 +3,6 @@
 #include <cassert>
 #include <string>
 
-namespace cfr::game {
-
 namespace {
 
 // Decision points betting_progress can return, and the history
@@ -179,6 +177,4 @@ FixedVector<ChanceOutcome, kMaxChanceOutcomes> KuhnGame::chance_outcomes(
         }
     }
     return outcomes;
-}
-
 }

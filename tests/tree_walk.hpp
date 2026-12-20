@@ -16,8 +16,6 @@
 #include "game/game.hpp"
 #include "oracles/labels.hpp"
 
-namespace cfr::game {
-
 // Solvers copy State by value on every node. A non-trivial member
 // would turn those copies into constructor calls.
 static_assert(std::is_trivially_copyable_v<State>);
@@ -101,13 +99,9 @@ void require_showdown_pot(const GameT& game, const State& root,
     REQUIRE(showdowns > 0);
 }
 
-}
-
-namespace cfr::solver {
-
 template <typename GameT>
 double expected_value(const GameT& game, const StrategyProfile& profile,
-                      game::Player player, const game::State& state) {
+                      Player player, const State& state) {
     if (game.is_terminal(state)) return game.terminal_utility(state, player);
 
     if (game.is_chance(state)) {
@@ -137,8 +131,6 @@ double expected_value(const GameT& game, const StrategyProfile& profile,
 
 template <typename GameT>
 double expected_value(const GameT& game, const StrategyProfile& profile,
-                      game::Player player) {
+                      Player player) {
     return expected_value(game, profile, player, game.initial_state());
-}
-
 }

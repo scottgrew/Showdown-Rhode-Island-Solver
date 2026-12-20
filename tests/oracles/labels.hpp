@@ -9,8 +9,6 @@
 
 #include "game/game.hpp"
 
-namespace cfr::game {
-
 using InfosetLabel = std::string;
 
 // A game that can name each infoset as text.
@@ -41,11 +39,5 @@ inline void append_round_actions(std::string& label, int raises,
     if (closed) label += "call,";
 }
 
-}
-
-namespace cfr::solver {
-
 // Action probabilities per infoset label, in legal_actions order.
-using StrategyProfile = std::map<game::InfosetLabel, std::vector<double>>;
-
-}
+using StrategyProfile = std::map<InfosetLabel, std::vector<double>>;

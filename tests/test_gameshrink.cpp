@@ -14,11 +14,6 @@
 #include "game/card.hpp"
 #include "grader/gsi_strategy.hpp"
 
-using cfr::Card;
-using cfr::kCardCount;
-using cfr::abstraction::RihPartition;
-using cfr::grader::GsiStrategy;
-
 namespace {
 // Bijection between our class ids and the partition file (ids differ).
 void check(const GsiStrategy& strategy, std::size_t round) {
@@ -62,7 +57,7 @@ TEST_CASE("authors' GameShrink counts and refined counts match published") {
     const RihPartition refined = authors.refined();
     REQUIRE(authors.class_count(0) == 13);
     REQUIRE(authors.class_count(1) == 205);
-    REQUIRE(authors.class_count(2) == cfr::grader::kGsiRound3ClassCount);
+    REQUIRE(authors.class_count(2) == kGsiRound3ClassCount);
     REQUIRE(refined.class_count(0) == 13);
     REQUIRE(refined.class_count(1) == 325);
     REQUIRE(refined.class_count(2) == 7969);
@@ -84,11 +79,10 @@ std::array<int, 3> suit_canonical(std::span<const int> cards) {
     std::array<int, 3> out{};
     for (std::size_t i = 0; i < cards.size(); ++i) {
         auto card = static_cast<Card>(cards[i]);
-        int suit = cfr::card_suit(card);
+        int suit = card_suit(card);
         if (suit_id[static_cast<std::size_t>(suit)] < 0)
             suit_id[static_cast<std::size_t>(suit)] = next++;
-        out[i] =
-            cfr::card_rank(card) * 4 + suit_id[static_cast<std::size_t>(suit)];
+        out[i] = card_rank(card) * 4 + suit_id[static_cast<std::size_t>(suit)];
     }
     return out;
 }
@@ -99,8 +93,8 @@ std::uint8_t showdown(int hole, int opponent, int flop, int turn) {
     std::array<Card, 3> theirs{static_cast<Card>(opponent),
                                static_cast<Card>(flop),
                                static_cast<Card>(turn)};
-    cfr::eval::HandRank mine_rank = cfr::eval::evaluate_3card(mine.data());
-    cfr::eval::HandRank their_rank = cfr::eval::evaluate_3card(theirs.data());
+    HandRank mine_rank = evaluate_3card(mine.data());
+    HandRank their_rank = evaluate_3card(theirs.data());
     if (mine_rank > their_rank) return 2;
     if (mine_rank < their_rank) return 0;
     return 1;

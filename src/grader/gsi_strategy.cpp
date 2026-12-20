@@ -11,8 +11,6 @@
 #include "game/card.hpp"
 #include "game/rhode_island.hpp"
 
-namespace cfr::grader {
-
 namespace {
 
 // GSI class ids: round 1 is 1 to 13, round 2 starts at 14 and
@@ -91,20 +89,19 @@ struct GsiStrategy::PublicContext {
     int sequence2 = 0;
     int board_cards_dealt = 0;
     int decision_type = 0;
-    game::Player acting_player = 0;
+    Player acting_player = 0;
 };
 
 // sequence1/2 are our closing codes (State::closing, listed at
 // closing_sequence), used directly as GSI sequence ids; the 0.805328
 // pin depends on that. At a decision a bet is faced exactly when
 // raises_used is above 0, so decision_type is the raise count.
-GsiStrategy::PublicContext GsiStrategy::public_context(
-    const game::State& state) {
+GsiStrategy::PublicContext GsiStrategy::public_context(const State& state) {
     PublicContext context;
     context.board_cards_dealt = state.board_count;
-    assert(game::facing_bet(state) == (state.raises_used > 0));
+    assert(facing_bet(state) == (state.raises_used > 0));
     context.decision_type = static_cast<int>(state.raises_used);
-    context.acting_player = state.round_len % game::kPlayerCount;
+    context.acting_player = state.round_len % kPlayerCount;
     if (state.board_count >= 1) {
         context.board0 = gsi_card(static_cast<Card>(state.board_cards[0]));
         context.sequence1 = state.closing[0];
@@ -148,7 +145,7 @@ std::uint32_t GsiStrategy::key_for(const PublicContext& context,
 
 // Negative slots clamp to zero before normalizing; a row at or
 // below kEmptyRowTotal becomes uniform.
-void GsiStrategy::write_slots(game::Player acting_player, std::uint32_t key,
+void GsiStrategy::write_slots(Player acting_player, std::uint32_t key,
                               int decision_type,
                               std::span<double> destination) const {
     auto [begin, end] = kSlotRanges[static_cast<std::size_t>(decision_type)];
@@ -248,7 +245,7 @@ GsiStrategy GsiStrategy::load(const std::string& directory) {
 
 // Looks up the row of the acting player's own hole card.
 std::vector<double> GsiStrategy::action_probabilities(
-    const game::State& state) const {
+    const State& state) const {
     PublicContext context = public_context(state);
     auto [begin, end] =
         kSlotRanges[static_cast<std::size_t>(context.decision_type)];
@@ -282,7 +279,7 @@ std::uint16_t GsiStrategy::signal_class(std::span<const Card> own_cards) const {
 // Skips hole cards that are on the board; their entries stay
 // zero.
 void GsiStrategy::action_probabilities_by_card(
-    const game::State& state, game::Player acting_player,
+    const State& state, Player acting_player,
     std::vector<double>& probabilities_by_card) const {
     PublicContext context = public_context(state);
     auto [begin, end] =
@@ -301,6 +298,4 @@ void GsiStrategy::action_probabilities_by_card(
         write_slots(acting_player, key_for(context, hole),
                     context.decision_type, card_probabilities);
     }
-}
-
 }

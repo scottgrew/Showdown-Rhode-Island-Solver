@@ -9,9 +9,6 @@
 #include "oracles/kuhn.hpp"
 #include "tree_walk.hpp"
 
-using namespace cfr::game;
-using namespace cfr::solver;
-
 namespace {
 
 // Kuhn's analytic equilibrium family. Index 1 is bet when no bet is

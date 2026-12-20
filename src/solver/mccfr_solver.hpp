@@ -22,8 +22,6 @@
 #include "game/game.hpp"
 #include "solver/strategy.hpp"
 
-namespace cfr::solver {
-
 static_assert(std::atomic<double>::is_always_lock_free);
 
 // Seed for one worker: thread 0 keeps the seed, the others get a
@@ -40,7 +38,7 @@ inline std::uint64_t scrambled_seed(std::uint64_t seed,
 // External-sampling MCCFR. Tables are atomic doubles shared by all
 // worker threads; the game is held by reference.
 template <typename GameT>
-    requires game::GameLike<GameT>
+    requires GameLike<GameT>
 class ExternalSamplingSolver {
 public:
     ExternalSamplingSolver(const GameT& game, std::uint64_t seed)
@@ -200,8 +198,7 @@ private:
     template <bool Concurrent>
     void run_iteration_range(int iteration_count, TraversalContext& context) {
         for (int i = 0; i < iteration_count; ++i) {
-            for (game::Player traverser = 0; traverser < game::kPlayerCount;
-                 ++traverser) {
+            for (Player traverser = 0; traverser < kPlayerCount; ++traverser) {
                 traverse<Concurrent>(game_.initial_state(), traverser, context);
             }
         }
@@ -237,8 +234,8 @@ private:
     // Optional fast path: games may map the roll to a card directly.
     // It must pick the same card as sample_index would, or checkpoints
     // diverge. Otherwise chance_outcomes plus sample_index is used.
-    game::Action sample_chance_action(const game::State& state,
-                                      TraversalContext& context) const {
+    Action sample_chance_action(const State& state,
+                                TraversalContext& context) const {
         if constexpr (requires(double roll) {
                           game_.sample_chance_action(state, roll);
                       }) {
@@ -247,7 +244,7 @@ private:
             return game_.sample_chance_action(state, roll);
         } else {
             auto outcomes = game_.chance_outcomes(state);
-            std::array<double, game::kMaxChanceOutcomes> probabilities;
+            std::array<double, kMaxChanceOutcomes> probabilities;
             for (std::size_t i = 0; i < outcomes.size(); ++i)
                 probabilities[i] = outcomes[i].probability;
             std::size_t sampled = sample_index(
@@ -269,24 +266,24 @@ private:
     // Value of state for the traverser. Chance and opponent nodes
     // sample one child; traverser nodes try every action.
     template <bool Concurrent>
-    double traverse(const game::State& state, game::Player traverser,
+    double traverse(const State& state, Player traverser,
                     TraversalContext& context) {
         if (game_.is_terminal(state))
             return game_.terminal_utility(state, traverser);
 
         if (game_.is_chance(state)) {
-            game::Action dealt = sample_chance_action(state, context);
+            Action dealt = sample_chance_action(state, context);
             return traverse<Concurrent>(game_.apply_action(state, dealt),
                                         traverser, context);
         }
 
-        game::Player acting_player = game_.current_player(state);
+        Player acting_player = game_.current_player(state);
         auto actions = game_.legal_actions(state);
-        assert(actions.size() <= detail::kMaxActionsPerInfoset);
+        assert(actions.size() <= kMaxActionsPerInfoset);
 
         std::size_t table_offset =
             static_cast<std::size_t>(game_.infoset_index(state)) * kStride;
-        std::array<double, detail::kMaxActionsPerInfoset> strategy{};
+        std::array<double, kMaxActionsPerInfoset> strategy{};
         current_strategy_into(
             table_offset, std::span<double>(strategy.data(), actions.size()));
 
@@ -305,7 +302,7 @@ private:
                 context);
         }
 
-        std::array<double, detail::kMaxActionsPerInfoset> action_value{};
+        std::array<double, kMaxActionsPerInfoset> action_value{};
         double node_value = 0.0;
         for (std::size_t i = 0; i < actions.size(); ++i) {
             action_value[i] = traverse<Concurrent>(
@@ -341,5 +338,3 @@ private:
     std::uint64_t seed_ = 0;
     int iteration_ = 0;
 };
-
-}

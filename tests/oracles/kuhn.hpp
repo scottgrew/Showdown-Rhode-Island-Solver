@@ -9,8 +9,6 @@
 #include "game/game.hpp"
 #include "oracles/labels.hpp"
 
-namespace cfr::game {
-
 // Kuhn card ids, ordered by strength.
 constexpr int kKuhnJack = 0;
 constexpr int kKuhnQueen = 1;
@@ -57,5 +55,3 @@ private:
 
 static_assert(GameLike<KuhnGame>);
 static_assert(LabelledGame<KuhnGame>);
-
-}
