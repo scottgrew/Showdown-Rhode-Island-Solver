@@ -149,13 +149,18 @@ public:
             throw std::runtime_error("mccfr: could not open '" + path +
                                      "' for reading");
         std::uint64_t value_count = 0;
+        int iteration = 0;
         input.read(reinterpret_cast<char*>(&value_count), sizeof(value_count));
-        input.read(reinterpret_cast<char*>(&iteration_), sizeof(iteration_));
+        input.read(reinterpret_cast<char*>(&iteration), sizeof(iteration));
         if (!input)
             throw std::runtime_error("mccfr: '" + path +
                                      "' is truncated inside the header");
         if (value_count != strategy_sums_.size()) {
             throw std::runtime_error("mccfr: strategy table size mismatch");
+        }
+        if (iteration < 0) {
+            throw std::runtime_error("mccfr: '" + path +
+                                     "' has a negative iteration count");
         }
         std::vector<double> loaded(static_cast<std::size_t>(value_count));
         input.read(reinterpret_cast<char*>(loaded.data()),
@@ -168,6 +173,14 @@ public:
                 "mccfr: '" + path +
                 "' has trailing bytes after the strategy table");
         }
+        for (double value : loaded) {
+            if (!std::isfinite(value) || value < 0.0) {
+                throw std::runtime_error(
+                    "mccfr: '" + path +
+                    "' holds a strategy sum that is negative or not finite");
+            }
+        }
+        iteration_ = iteration;
         for (std::size_t i = 0; i < loaded.size(); ++i) {
             strategy_sums_[i].store(loaded[i], std::memory_order_relaxed);
         }

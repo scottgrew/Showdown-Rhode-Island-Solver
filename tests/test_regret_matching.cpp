@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
 
+#include <limits>
 #include <vector>
 
 #include "solver/strategy.hpp"
@@ -25,4 +26,18 @@ TEST_CASE("regret matching matches the closed form") {
         for (std::size_t i = 0; i < strategy.size(); ++i)
             CHECK(strategy[i] == Catch::Approx(row.expected[i]));
     }
+}
+
+TEST_CASE("regret matching stays a distribution when the sum overflows") {
+    std::vector<double> huge = {1e308, 1e308, 5e307};
+    regret_matching_in_place(huge);
+    CHECK(huge[0] == Catch::Approx(0.4));
+    CHECK(huge[1] == Catch::Approx(0.4));
+    CHECK(huge[2] == Catch::Approx(0.2));
+
+    std::vector<double> infinite = {std::numeric_limits<double>::infinity(),
+                                    1.0};
+    regret_matching_in_place(infinite);
+    CHECK(infinite[0] == Catch::Approx(0.5));
+    CHECK(infinite[1] == Catch::Approx(0.5));
 }

@@ -3,6 +3,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <span>
 
@@ -20,8 +21,19 @@ inline void normalize_or_uniform(std::span<double> values,
     double total = 0.0;
     for (double value : values) total += value;
 
-    if (total > epsilon) {
+    if (total > epsilon && std::isfinite(total)) {
         for (double& value : values) value /= total;
+        return;
+    }
+    double largest = 0.0;
+    for (double value : values) largest = std::max(largest, value);
+    if (total > epsilon && std::isfinite(largest)) {
+        double scaled_total = 0.0;
+        for (double& value : values) {
+            value /= largest;
+            scaled_total += value;
+        }
+        for (double& value : values) value /= scaled_total;
         return;
     }
     double uniform_probability = 1.0 / static_cast<double>(values.size());
